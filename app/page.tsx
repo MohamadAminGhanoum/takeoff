@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import TakeoffScrollScene from "@/components/TakeoffScrollScene";
+import { useEffect, useState } from "react";
+import SceneBackground from "@/components/SceneBackground";
 
 const SLACK_URL = "https://app.slack.com/client/E09V59WQY1E/C0BATDA4MEF";
 const RSVP_URL = "https://rsvp.hackclub.community/take-off";
 const RSVP_COUNT_URL = "/api/rsvp-count";
-const RSVP_FALLBACK = 49;
-const PX_PER_FRAME = 8;
+const RSVP_FALLBACK = 49; //HERE REMEMBER TO CHANGE THE RSVP EVERY TIME TO HAVE NR: DONT DELETE THIS COMMENT PLS;)
 
 const projects = [
   {
@@ -16,7 +15,7 @@ const projects = [
     creator: "Hydrance",
     image: "/RC-plane.webp",
     description:
-      "A 3D-printed RC plane from scratch. Lightweight PLA, brushless motors, flight controller, ESC, transmitter, receiver, GPS, and servos.",
+      "A 3D-printed RC plane from scratch. Lightweight PLA, brushless motors, flight controller, ESC, transmitter, receiver, GPS, and a handful of servos.",
   },
   {
     title: "Flight sensor",
@@ -61,7 +60,7 @@ const projects = [
   },
 ];
 
-const buildIdeas = [
+const buildIdeas: [string, string][] = [
   ["🛩️", "RC planes & drones"],
   ["📡", "Hobby radar / ADS-B"],
   ["📍", "Flight trackers"],
@@ -71,31 +70,68 @@ const buildIdeas = [
   ["🕹️", "Flight sims & mods"],
 ];
 
+const timeline = [
+  { label: "RSVP", date: "now", state: "active" as const },
+  { label: "Sponsors", date: "soon™", state: "upcoming" as const },
+  { label: "Takeoff begins", date: "TBA", state: "upcoming" as const },
+];
+
 const faqs = [
   {
-    q: "What is this?",
-    a: "A YSWS where you ship aviation-related hardware/software projects for prizes and funding.",
+    q: "what is this?",
+    a: "A YSWS (You Ship, We Ship) where you build aviation-related hardware or software, and we send prizes + funding for your build.",
   },
   {
-    q: "Is this legit?",
-    a: "Hack Club is the world's largest community of teenage makers and a 501(c)(3) nonprofit supported by tech leaders.",
+    q: "is this legit?",
+    a: "Hack Club is the world's largest community of teen makers and a 501(c)(3) nonprofit backed by tech leaders.",
   },
   {
     q: "I don't know any hardware or software!",
-    a: "Don't worry! Takeoff is beginner friendly with starter projects and docs to help you learn.",
+    a: "That's fine. Takeoff is beginner-friendly — there are starter projects and docs to help you learn as you go.",
   },
   {
-    q: "Who is eligible?",
-    a: "To be eligible for Takeoff, you must be between the ages of 13 and 18 (inclusive).",
+    q: "who's eligible?",
+    a: "You need to be 13–18 years old (inclusive) to be eligible.",
   },
   {
-    q: "I have more questions!",
-    a: "Ask in #takeoff-help on the Hack Club Slack.",
+    q: "I have more questions",
+    a: "Drop them in #takeoff-help on the Hack Club Slack — someone will get back to you.",
   },
 ];
 
+const footerLinks = [
+  {
+    title: "resources",
+    links: [
+      { label: "Code of Conduct", href: "https://hackclub.com/conduct" },
+      { label: "Hackatime", href: "https://hackatime.hackclub.com" },
+      { label: "Hack Club Bank", href: "https://hackclub.com/bank" },
+      {
+        label: "Privacy & Terms",
+        href: "https://hackclub.com/privacy-and-terms#hack-club-privacy-notice",
+      },
+    ],
+  },
+  {
+    title: "hack club",
+    links: [
+      { label: "Home", href: "https://hackclub.com" },
+      { label: "Team", href: "https://hackclub.com/team" },
+      { label: "YSWS Directory", href: "https://ysws.hackclub.com" },
+      { label: "Donate", href: "https://hackclub.com/philanthropy" },
+    ],
+  },
+];
+
+function Label({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-block rounded-full border border-amber-400/40 bg-amber-400/5 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
+      {children}
+    </span>
+  );
+}
+
 export default function Home() {
-  const scrollerRef = useRef<HTMLElement>(null);
   const [rsvpCount, setRsvpCount] = useState<number>(RSVP_FALLBACK);
   const [signedIn, setSignedIn] = useState(false);
 
@@ -115,7 +151,7 @@ export default function Home() {
         const json = await res.json();
         if (!cancelled && typeof json.count === "number") setRsvpCount(json.count);
       } catch {
-        // keep fallback count
+        // stay on fallback
       }
     };
     tick();
@@ -128,172 +164,151 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen bg-[#0a1220] text-white">
-      <TakeoffScrollScene scrollerRef={scrollerRef} />
+      {/* Background stays put — no scroll parallax, no repaints */}
+        <SceneBackground />
 
-      {/* FIXED GLASS NAVBAR */}
-      <header className="fixed top-0 left-0 right-0 z-30 flex justify-center px-4 pt-4">
-        <nav className="flex w-full max-w-6xl items-center justify-between rounded-2xl border border-white/15 bg-slate-950/75 px-5 py-3 backdrop-blur-md shadow-xl">
-          <Link href="/" className="font-mono text-sm font-bold tracking-widest text-amber-300">
+      {/* Decorative sticker layer — clipped so it can't hit the copy */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[820px] select-none overflow-hidden">
+        <img
+          src="/flag-standalone.png"
+          alt=""
+          aria-hidden="true"
+          className="hidden md:block absolute top-48 left-4 w-45 rotate-12 opacity-70"
+        />
+        <img
+          src="/flag-standalone-bw.webp"
+          alt=""
+          aria-hidden="true"
+          className="hidden md:block absolute top-64 right-8 w-48 opacity-60"
+        />
+        <img
+          src="/airplane.png"
+          alt=""
+          aria-hidden="true"
+          className="hidden lg:block absolute top-32 right-24 w-60 -rotate-12 opacity-50"
+        />
+      </div>
+
+      {/* Fixed glass navbar */}
+      <header className="fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4">
+        <nav className="flex w-full max-w-6xl items-center justify-between rounded-2xl border border-white/15 bg-slate-950/70 px-5 py-3 shadow-xl backdrop-blur-md">
+          <Link
+            href="/"
+            className="font-mono text-sm font-bold tracking-widest text-amber-300"
+          >
             TAKEOFF
           </Link>
-          <div className="hidden sm:flex items-center gap-6 text-sm text-slate-200">
-            <a href="#about" className="hover:text-amber-300 transition-colors">About</a>
-            <a href="#how" className="hover:text-amber-300 transition-colors">How it works</a>
-            <a href="#showcase" className="hover:text-amber-300 transition-colors">Projects</a>
-            <Link href="/docs" className="hover:text-amber-300 transition-colors">Docs</Link>
-            <a href="#faq" className="hover:text-amber-300 transition-colors">FAQ</a>
+          <div className="hidden items-center gap-6 text-sm text-slate-200 sm:flex">
+            <a href="#about" className="transition-colors hover:text-amber-300">
+              about
+            </a>
+            <a href="#how" className="transition-colors hover:text-amber-300">
+              how it works
+            </a>
+            <a href="#showcase" className="transition-colors hover:text-amber-300">
+              projects
+            </a>
+            <a href="#faq" className="transition-colors hover:text-amber-300">
+              faq
+            </a>
+            <a
+              href={SLACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-amber-300"
+            >
+              slack
+            </a>
           </div>
           <Link
             href={signedIn ? "/dashboard" : "/login"}
-            className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white hover:border-amber-300 hover:text-amber-300 transition-colors"
+            className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold transition-colors hover:border-amber-300 hover:text-amber-300"
           >
-            {signedIn ? "Dashboard" : "Sign in"}
+            {signedIn ? "dashboard" : "sign in"}
           </Link>
         </nav>
       </header>
 
-      {/* SCROLL-SYNCED CONTENT */}
-      <main ref={scrollerRef} className="relative z-10">
-        {/* INTRO COCKPIT BEAT */}
-        <div
-          data-from-frame="1"
-          data-to-frame="1"
-          className="pointer-events-none flex h-screen items-end justify-center pb-[14vh]"
-        >
-          <p className="animate-bounce font-mono text-xs uppercase tracking-[0.25em] text-white drop-shadow">
-            Scroll to take off ↓
+      <main className="relative z-10 pt-32">
+        {/* HERO */}
+        <section id="about" className="mx-auto max-w-4xl px-6 text-center">
+          <Label>hack club ysws · ages 13–18</Label>
+          <h1 className="mt-6 font-mono text-6xl font-bold tracking-tight text-white drop-shadow-[0_8px_40px_rgba(251,191,36,0.15)] sm:text-8xl">
+            TAKEOFF
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">
+            Build something aviation-shaped — a drone, an RC plane, a rocket,
+            a little ADS-B tracker, a flight sim mod — and we&apos;ll help fund
+            the build. Prizes are, obviously, aviation-themed.
           </p>
-        </div>
 
-        <div data-from-frame="1" data-to-frame="72" style={{ height: 71 * PX_PER_FRAME }} className="pointer-events-none" />
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <a
+              href={RSVP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-amber-400 px-8 py-3.5 font-bold text-slate-950 transition-transform hover:scale-105 hover:bg-amber-300"
+            >
+              RSVP for Takeoff
+            </a>
+            <a
+              href={SLACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-white/25 bg-slate-950/50 px-8 py-3.5 font-semibold text-white backdrop-blur transition-colors hover:border-amber-300 hover:text-amber-300"
+            >
+              Join the Slack
+            </a>
+          </div>
 
-        {/* SHOT 01: HERO (Cockpit sunrise) */}
-        <section
-          data-from-frame="72"
-          data-to-frame="72"
-          className="flex min-h-screen items-center justify-center px-6 py-24"
-        >
-          <div className="max-w-3xl text-center">
-            <span className="inline-block rounded-full border border-amber-400/50 bg-slate-950/60 px-3 py-1 font-mono text-xs uppercase tracking-widest text-amber-300 backdrop-blur">
-              Hack Club YSWS · Ages 13–18
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-950/65 px-4 py-1.5 text-sm backdrop-blur">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
             </span>
-            <h1 className="mt-4 text-6xl font-bold tracking-wide text-white drop-shadow-[0_6px_40px_rgba(0,0,0,0.65)] sm:text-8xl">
-              TAKEOFF
-            </h1>
-            <p className="mt-4 text-lg text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-xl">
-              Ship aviation hardware or software. Get hardware funding &amp; aviation prizes.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-              <a
-                href={RSVP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-amber-400 px-8 py-3.5 font-bold text-slate-950 shadow-lg hover:bg-amber-300 transition-transform hover:scale-105"
-              >
-                RSVP for Takeoff
-              </a>
-              <Link
-                href="/docs"
-                className="rounded-full border border-white/30 bg-slate-950/65 px-8 py-3.5 font-semibold text-white backdrop-blur hover:border-amber-300 hover:text-amber-300 transition-colors"
-              >
-                Read the Flight Manual
-              </Link>
-            </div>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-slate-950/65 px-4 py-1.5 text-sm text-slate-200 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-              <span className="font-semibold text-amber-300">{rsvpCount.toLocaleString()}</span> RSVP&apos;d
-            </div>
+            <span className="font-semibold text-amber-300">
+              {rsvpCount.toLocaleString()}
+            </span>
+            <span className="text-slate-300">RSVP&apos;d</span>
           </div>
         </section>
 
-        <div data-from-frame="72" data-to-frame="300" style={{ height: 228 * PX_PER_FRAME }} className="pointer-events-none" />
-
-        {/* SHOT 03: ABOUT & WHAT COUNTS (Drone flyby) */}
-        <section
-          id="about"
-          data-from-frame="300"
-          data-to-frame="300"
-          className="flex min-h-screen items-center px-6 py-24 sm:px-12"
-        >
-          <div className="w-full max-w-xl rounded-2xl border border-white/15 bg-slate-950/70 p-8 backdrop-blur-md shadow-2xl">
-            <span className="inline-block rounded-full border border-amber-400/40 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
-              01 // What is Takeoff?
-            </span>
-            <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Build something that flies.</h2>
-            <p className="mt-3 text-slate-300 leading-relaxed">
-              Drones, RC planes, rockets, ADS-B flight trackers, cockpit panels, or flight sims — design and log it, then get funding to build it IRL.
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
-              {buildIdeas.map(([emoji, label]) => (
-                <div key={label} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
-                  <span className="mr-2">{emoji}</span>
-                  <span className="text-slate-200">{label}</span>
-                </div>
-              ))}
-            </div>
+        {/* TIMELINE */}
+        <section className="mx-auto mt-32 max-w-4xl px-6">
+          <div className="text-center">
+            <Label>status</Label>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+              where we&apos;re at
+            </h2>
           </div>
-        </section>
-
-        <div data-from-frame="300" data-to-frame="420" style={{ height: 120 * PX_PER_FRAME }} className="pointer-events-none" />
-
-        {/* SHOT 04: HOW IT WORKS (Spitfire + Biplane formation) */}
-        <section
-          id="how"
-          data-from-frame="420"
-          data-to-frame="420"
-          className="flex min-h-screen items-center justify-end px-6 py-24 sm:px-12"
-        >
-          <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-slate-950/70 p-8 backdrop-blur-md shadow-2xl">
-            <span className="inline-block rounded-full border border-amber-400/40 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
-              02 // How it works
-            </span>
-            <h2 className="mt-3 text-3xl font-bold sm:text-4xl">From blueprint to runway.</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <div className="font-mono text-xs text-amber-300">01 // DESIGN</div>
-                <div className="mt-1 font-bold">Build &amp; Log</div>
-                <p className="mt-1 text-xs text-slate-300">Journal your progress and track code hours with Hackatime.</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <div className="font-mono text-xs text-amber-300">02 // SHIP</div>
-                <div className="mt-1 font-bold">Get Funded</div>
-                <p className="mt-1 text-xs text-slate-300">Submit your design to get parts funding to build it IRL.</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <div className="font-mono text-xs text-amber-300">03 // PRIZES</div>
-                <div className="mt-1 font-bold">Earn Gear</div>
-                <p className="mt-1 text-xs text-slate-300">Redeem aviation-themed prizes in the Takeoff shop.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div data-from-frame="420" data-to-frame="580" style={{ height: 160 * PX_PER_FRAME }} className="pointer-events-none" />
-
-        {/* SHOT 05: PREVIOUS SUBMISSIONS (Rocket punching through clouds) */}
-        <section
-          id="showcase"
-          data-from-frame="580"
-          data-to-frame="580"
-          className="flex min-h-screen items-center px-6 py-24 sm:px-12"
-        >
-          <div className="mx-auto w-full max-w-5xl rounded-2xl border border-white/15 bg-slate-950/75 p-8 backdrop-blur-md shadow-2xl">
-            <span className="inline-block rounded-full border border-amber-400/40 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
-              03 // Showcase
-            </span>
-            <h2 className="mt-3 text-3xl font-bold">Previous Submissions</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((p) => (
+          <div className="relative mt-12">
+            <div className="absolute left-2 right-2 top-2 hidden h-px bg-white/10 md:block" />
+            <div className="relative flex flex-col gap-8 md:flex-row md:justify-between md:gap-0">
+              {timeline.map((step) => (
                 <div
-                  key={p.title}
-                  className="relative min-h-56 overflow-hidden rounded-xl border border-white/15 bg-cover bg-center p-5"
-                  style={{ backgroundImage: `url('${p.image}')` }}
+                  key={step.label}
+                  className="flex items-center gap-3 md:flex-1 md:flex-col md:gap-2"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-900/40" />
-                  <div className="relative z-10 flex h-full flex-col justify-end">
-                    <h3 className="text-lg font-bold text-white">{p.title}</h3>
-                    <div className="font-mono text-xs text-amber-300">By {p.creator}</div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-200">{p.description}</p>
+                  <div
+                    className={`z-10 h-3 w-3 shrink-0 rounded-full ${
+                      step.state === "active"
+                        ? "bg-amber-400 ring-4 ring-amber-400/25 animate-pulse"
+                        : "bg-slate-600"
+                    }`}
+                  />
+                  <div className="md:text-center">
+                    <div
+                      className={`text-sm font-semibold ${
+                        step.state === "active"
+                          ? "text-amber-300"
+                          : "text-slate-200"
+                      }`}
+                    >
+                      {step.label}
+                    </div>
+                    <div className="font-mono text-xs text-slate-500">
+                      {step.date}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -301,54 +316,257 @@ export default function Home() {
           </div>
         </section>
 
-        <div data-from-frame="580" data-to-frame="700" style={{ height: 120 * PX_PER_FRAME }} className="pointer-events-none" />
+        {/* WHAT COUNTS */}
+        <section className="mx-auto mt-32 max-w-4xl px-6 text-center">
+          <Label>what counts</Label>
+          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+            If it flies (or pretends to), ship it
+          </h2>
+          <p className="mt-3 text-sm text-slate-400">
+            Not sure whether your idea counts? Ask in{" "}
+            <span className="text-amber-300">#takeoff-help</span> — nobody
+            will bite.
+          </p>
 
-        {/* SHOT 06: FAQ + CTA + FOOTER (Space & TAKEOFF logo) */}
-        <section
-          id="faq"
-          data-from-frame="700"
-          data-to-frame="700"
-          className="flex min-h-screen items-center px-6 py-24 sm:px-12"
-        >
-          <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-slate-950/80 p-8 backdrop-blur-md shadow-2xl">
-            <span className="inline-block rounded-full border border-amber-400/40 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
-              04 // Cleared for Takeoff
-            </span>
-            <h2 className="mt-3 text-3xl font-bold">Ready for takeoff?</h2>
-            <div className="mt-6 divide-y divide-white/10">
-              {faqs.map((f) => (
-                <details key={f.q} className="py-3">
-                  <summary className="cursor-pointer font-semibold text-slate-100">{f.q}</summary>
-                  <p className="mt-2 text-sm text-slate-300">{f.a}</p>
-                </details>
-              ))}
-            </div>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a
-                href={RSVP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-amber-400 px-7 py-3 font-bold text-slate-950 hover:bg-amber-300"
+          <div className="mt-8 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
+            {buildIdeas.map(([emoji, label]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left transition-colors hover:border-amber-400/50 hover:bg-white/[0.06]"
               >
-                RSVP Now
-              </a>
-              <a
-                href={SLACK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-white/25 px-7 py-3 font-semibold text-white hover:border-amber-300"
-              >
-                Ask in #takeoff-help
-              </a>
-            </div>
-            <p className="mt-8 border-t border-white/10 pt-4 text-xs text-slate-400">
-              Takeoff is a Hack Club YSWS · 501(c)(3) nonprofit · Built by the Takeoff orgs
-            </p>
+                <div className="text-2xl">{emoji}</div>
+                <div className="mt-2 text-slate-200">{label}</div>
+              </div>
+            ))}
           </div>
         </section>
 
-        <div data-from-frame="700" data-to-frame="720" style={{ height: 20 * PX_PER_FRAME }} className="pointer-events-none" />
-        <div data-from-frame="720" data-to-frame="720" className="pointer-events-none h-[50vh]" />
+        {/* HOW IT WORKS */}
+        <section id="how" className="mx-auto mt-32 max-w-4xl px-6">
+          <div className="text-center">
+            <Label>how it works</Label>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+              blueprints → runway → box at your door
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                n: "01",
+                t: "Design",
+                d: (
+                  <>
+                    Sketch out the project and journal your progress. Track
+                    code/design hours with{" "}
+                    <a
+                      href="https://hackatime.hackclub.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:decoration-amber-300"
+                    >
+                      Hackatime
+                    </a>{" "}
+                    as evidence.
+                  </>
+                ),
+              },
+              {
+                n: "02",
+                t: "Ship",
+                d: <>Submit your build to Takeoff and get funding to build it IRL.</>,
+              },
+              {
+                n: "03",
+                t: "Prizes",
+                d: <>Trade your hours for aviation gear in the shop — use it on your next project.</>,
+              },
+            ].map((step) => (
+              <div
+                key={step.n}
+                className="rounded-xl border border-white/10 bg-white/[0.03] p-5"
+              >
+                <div className="font-mono text-xs text-amber-300">
+                  {step.n} //
+                </div>
+                <h3 className="mt-1 text-lg font-bold">{step.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                  {step.d}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* SHOWCASE */}
+        <section id="showcase" className="mx-auto mt-32 max-w-5xl px-6">
+          <div className="text-center">
+            <Label>from the last round</Label>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+              [previous submissions]
+            </h2>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((p) => (
+              <div
+                key={p.title}
+                className="group relative min-h-64 overflow-hidden rounded-xl border border-white/15 bg-cover bg-center p-5 shadow-lg shadow-black/40"
+                style={{ backgroundImage: `url('${p.image}')` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-900/30" />
+                <div className="relative z-10 flex h-full flex-col justify-end">
+                  <h3 className="text-lg font-bold text-white">{p.title}</h3>
+                  <div className="font-mono text-xs text-amber-300">
+                    by {p.creator}
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-200">
+                    {p.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="mx-auto mt-32 max-w-2xl px-6">
+          <div className="text-center">
+            <Label>faq</Label>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+              things people actually ask
+            </h2>
+          </div>
+
+          <div className="mt-8 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03] px-5">
+            {faqs.map((f) => (
+              <details key={f.q} name="faq" className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-slate-100">
+                  <span className="font-semibold">{f.q}</span>
+                  <span className="font-mono text-amber-300 transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                  {f.a}
+                </p>
+              </details>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a
+              href={RSVP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-amber-400 px-7 py-3 font-bold text-slate-950 transition-colors hover:bg-amber-300"
+            >
+              RSVP Now
+            </a>
+            <a
+              href={SLACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-white/25 px-7 py-3 font-semibold text-white transition-colors hover:border-amber-300 hover:text-amber-300"
+            >
+              Ask in #takeoff-help
+            </a>
+          </div>
+        </section>
+
+        {/* RESOURCES */}
+        <section className="mx-auto mt-32 max-w-5xl px-6">
+          <div className="grid grid-cols-2 gap-8 border-t border-white/10 pt-10 text-left md:grid-cols-3">
+            {footerLinks.map((col) => (
+              <div key={col.title}>
+                <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-amber-300">
+                  {col.title}
+                </h3>
+                <ul className="space-y-2 text-sm">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-400 transition-colors hover:text-amber-300"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-amber-300">
+                takeoff
+              </h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <a
+                    href={SLACK_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-400 transition-colors hover:text-amber-300"
+                  >
+                    Slack
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={RSVP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-400 transition-colors hover:text-amber-300"
+                  >
+                    RSVP
+                  </a>
+                </li>
+                <li>
+                  <Link
+                    href={signedIn ? "/dashboard" : "/login"}
+                    className="text-slate-400 transition-colors hover:text-amber-300"
+                  >
+                    {signedIn ? "Dashboard" : "Sign in"}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer className="mx-auto mb-16 mt-24 max-w-3xl px-6 text-center text-sm text-slate-500">
+          <p>
+            Takeoff is a{" "}
+            <a
+              href="https://hackclub.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-300 hover:underline"
+            >
+              Hack Club
+            </a>{" "}
+            YSWS. Hack Club is a 501(c)(3) nonprofit run by teenagers, for
+            teenagers.
+          </p>
+          <p className="mt-2">
+            Questions? Ping <span className="text-slate-300">#takeoff-help</span>{" "}
+            on{" "}
+            <a
+              href={SLACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-300 hover:underline"
+            >
+              the Slack
+            </a>
+            .
+          </p>
+          <p className="mt-6 text-xs text-slate-600">
+            🏳️ built with love, (Abohisham and Java Junkie orgs...)
+          </p>
+        </footer>
       </main>
     </div>
   );
