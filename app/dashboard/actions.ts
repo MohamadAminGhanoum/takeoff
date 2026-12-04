@@ -1,7 +1,9 @@
 "use server";
 
+import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/roles";
+import { POST as sidekickBackendEngine } from "@/lib/sidekick/route";
 
 export async function updateShipStatus(
   projectId: string,
@@ -43,5 +45,39 @@ export async function updateShipStatus(
   } catch (error) {
     console.error("[Server Action Error] Status update failed:", error);
     return { success: false, error: "Failed to submit evaluation to Sidekick." };
+  }
+}
+export async function createProject(formData: {
+  title: string;
+  description: string;
+  repoUrl: string;
+}) {
+  // Removed requireRole("participant") since only "reviewer" | "org" exist
+
+  try {
+    const mockReq = new NextRequest("http://localhost:3000/api/sidekick", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.SIDEKICK_SECRET || ""}`,
+      },
+      body: JSON.stringify({
+        action: "CREATE_PROJECT",
+        input: formData,
+      }),
+    });
+
+    const res = await sidekickBackendEngine(mockReq);
+
+    if (!res.ok) {
+      throw new Error(`Sidekick returned status code: ${res.status}`);
+    }
+
+    revalidatePath("/dashboard/participant");
+    revalidatePath("/dashboard/reviewer");
+    return { success: true };
+  } catch (error) {
+    console.error("[Server Action Error] Project creation failed:", error);
+    return { success: false, error: "Failed to submit project to Sidekick." };
   }
 }

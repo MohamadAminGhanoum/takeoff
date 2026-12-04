@@ -6,7 +6,7 @@ export default function LoginPage() {
       <h1 className="bg-gradient-to-r from-sky-300 to-blue-400 bg-clip-text text-5xl font-bold text-transparent">
         Takeoff
       </h1>
-      <p className="text-slate-400">Sign in with Hack Club Auth?.</p>
+      <p className="text-slate-400">Sign in with Hack Club Auth?</p>
       <form
         action={async () => {
           "use server";
