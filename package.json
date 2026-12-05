@@ -12,6 +12,7 @@
     "@base-ui/react": "^1.5.0",
     "@radix-ui/react-slot": "^1.5.0",
     "@upstash/redis": "^1.41.0",
+    "bolt": "^0.24.10",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
@@ -22,6 +23,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "shadcn": "^1.0.0",
+    "slack": "^11.0.2",
     "tailwind-merge": "^3.6.0",
     "three": "^0.160.1",
     "tw-animate-css": "^1.4.0"
@@ -39,6 +41,8 @@
   },
   "allowScripts": {
     "sharp@0.34.5": true,
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "core-js@2.6.12": true,
+    "yarn@1.22.22": true
   }
 }
