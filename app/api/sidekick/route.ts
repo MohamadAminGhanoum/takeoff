@@ -1,0 +1,1 @@
+export { POST, maxDuration } from "@/lib/sidekick/route";
