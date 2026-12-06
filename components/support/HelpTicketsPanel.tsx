@@ -47,7 +47,7 @@ export default function HelpTicketsPanel({ authorId, result }: { authorId: strin
   }
 
   return (
-    <section className="rounded-lg border border-slate-800 bg-slate-900/50 p-4 text-sm">
+    <section className="rounded-none border border-slate-800 bg-slate-900 p-4 text-sm">
       <h2 className="mb-2 text-base font-semibold text-slate-100">Help tickets from this author</h2>
       {body}
     </section>

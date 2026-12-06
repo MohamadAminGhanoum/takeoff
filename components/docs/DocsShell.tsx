@@ -68,7 +68,7 @@ export default function DocsShell({
 
   const navContent = (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-800/80 p-4">
+      <div className="border-b border-slate-800 p-4">
         <Link
           href="/"
           className="inline-flex items-center gap-2 font-mono text-xs text-slate-400 transition-colors hover:text-sky-300"
@@ -85,7 +85,7 @@ export default function DocsShell({
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="mt-3 flex w-full items-center justify-between rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs text-slate-400 transition-colors hover:border-sky-500/50 hover:text-slate-200"
+          className="mt-3 flex w-full items-center justify-between rounded-none border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-400 transition-colors hover:border-sky-500 hover:text-slate-200"
         >
           <span className="flex items-center gap-2">
             <Search className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export default function DocsShell({
                   )}
                   {sec.code} · {sec.label}
                 </span>
-                <span className="rounded bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-400">
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
                   {pages.length}
                 </span>
               </button>
@@ -133,10 +133,10 @@ export default function DocsShell({
                         <Link
                           href={href}
                           onClick={() => setMobileOpen(false)}
-                          className={`block rounded-md px-2.5 py-1.5 text-sm transition-colors ${
-                            isActive
-                              ? "bg-sky-500/15 font-medium text-sky-300"
-                              : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100"
+                          className={`block rounded-none px-2.5 py-1.5 text-sm transition-colors ${
+ isActive
+                              ? "bg-sky-900 font-medium text-sky-300"
+                              : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
                           }`}
                         >
                           {p.title}
@@ -156,7 +156,7 @@ export default function DocsShell({
   return (
     <div className="blueprint-grid-canvas min-h-screen text-slate-100">
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 py-3 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
@@ -168,7 +168,7 @@ export default function DocsShell({
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300"
+          className="rounded-none border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300"
         >
           <Search className="h-4 w-4" />
         </button>
@@ -178,7 +178,7 @@ export default function DocsShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-slate-950"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 h-full w-72 border-r border-slate-800 bg-slate-950">
@@ -197,7 +197,7 @@ export default function DocsShell({
 
       {/* 3-Column Desktop Layout */}
       <div className="mx-auto flex max-w-7xl">
-        <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-slate-800/80 bg-slate-950/70 backdrop-blur lg:block">
+        <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-slate-800 bg-slate-950 lg:block">
           {navContent}
         </aside>
 
@@ -223,7 +223,7 @@ export default function DocsShell({
             ))}
           </ul>
 
-          <div className="mt-8 rounded-lg border border-slate-800 bg-slate-900/60 p-3.5 text-xs">
+          <div className="mt-8 rounded-none border border-slate-800 bg-slate-900 p-3.5 text-xs">
             <div className="font-mono text-[10px] uppercase tracking-widest text-sky-400">
               ATC HELP DESK
             </div>
@@ -237,12 +237,12 @@ export default function DocsShell({
 
       {/* Ctrl+K Search Modal */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-24 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950 px-4 pt-24">
           <div
             className="fixed inset-0"
             onClick={() => setSearchOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-slate-700 bg-slate-950 shadow-2xl">
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-none border border-slate-700 bg-slate-950">
             <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
               <Search className="h-4 w-4 text-sky-400" />
               <input
@@ -278,7 +278,7 @@ export default function DocsShell({
                           setQuery("");
                           router.push(href);
                         }}
-                        className="w-full rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-slate-900"
+                        className="w-full rounded-none px-3 py-2.5 text-left transition-colors hover:bg-slate-900"
                       >
                         <div className="text-sm font-medium text-sky-300">
                           {p.title}

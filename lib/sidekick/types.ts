@@ -10,6 +10,18 @@ export interface ReviewFieldDefinition {
   options?: { value: string; label: string; description?: string; group?: string; imageUrl?: string }[];
 }
 
+export type ReviewDecision = "approved" | "rejected";
+
+/** One reviewer's vote on a ship. Only the native review system records these. */
+export interface ReviewVote {
+  reviewerId: string;
+  reviewerName?: string;
+  decision: ReviewDecision;
+  feedback: string;
+  hoursAssigned?: number;
+  at: string; // ISO 8601
+}
+
 export interface Ship {
   id: string;
   hoursSubmitted: number;
@@ -18,6 +30,8 @@ export interface Ship {
   approveFields?: ReviewFieldDefinition[]; // detail endpoint only
   rejectFields?: ReviewFieldDefinition[];  // detail endpoint only
   supportsRewardedOverride?: boolean;
+  votes?: ReviewVote[];   // native review system only
+  decidedAt?: string;     // native review system only
 }
 
 export interface Project {
@@ -34,6 +48,10 @@ export interface Project {
   tags?: { label: string; color?: string }[];
   ships: Ship[];
   metadata?: Record<string, unknown>;
+  /** Where the project lives. Sidekick projects omit it. */
+  source?: "sidekick" | "native";
+  authorSlackId?: string; // native only
+  authorEmail?: string;   // native only
 }
 
 export type TimelineEvent =

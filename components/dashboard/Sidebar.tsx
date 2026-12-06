@@ -15,7 +15,7 @@ export default function Sidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 shrink-0 border-r border-slate-800 bg-slate-900/50 flex flex-col h-screen sticky top-0">
+    <aside className="w-64 shrink-0 border-r border-slate-800 bg-slate-900 flex flex-col h-screen sticky top-0">
       {/* Logo */}
       <div className="p-6 border-b border-slate-800">
         <Link href="/dashboard" className="text-sky-300 font-bold tracking-widest">
@@ -31,9 +31,9 @@ export default function Sidebar({
             <Link
               key={t.href}
               href={t.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                active
-                  ? "bg-sky-500/20 text-sky-300"
+              className={`flex items-center gap-3 rounded-none px-3 py-2 text-sm transition-colors ${
+ active
+                  ? "bg-sky-900 text-sky-300"
                   : "text-slate-300 hover:bg-slate-800"
               }`}
             >
@@ -51,10 +51,10 @@ export default function Sidebar({
             <img
               src={user.image}
               alt={user.name}
-              className="h-9 w-9 rounded-full object-cover shrink-0"
+              className="h-9 w-9 rounded-none object-cover shrink-0"
             />
           ) : (
-            <div className="h-9 w-9 rounded-full bg-sky-500 flex items-center justify-center font-semibold shrink-0">
+            <div className="h-9 w-9 rounded-none bg-sky-500 flex items-center justify-center font-semibold shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </div>
           )}
@@ -74,7 +74,7 @@ export default function Sidebar({
             });
             window.location.assign("/");
           }}
-          className="mt-3 w-full rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-white transition"
+          className="mt-3 w-full rounded-none border border-slate-700 px-3 py-1.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-white transition"
         >
           Sign out
         </button>

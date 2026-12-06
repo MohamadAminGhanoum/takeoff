@@ -80,7 +80,7 @@ export default function Shortcuts() {
         <div
           role="dialog"
           aria-label="Keyboard shortcuts"
-          className="fixed bottom-4 right-4 z-50 w-64 border border-slate-700 bg-slate-900 p-3 text-xs shadow-lg"
+          className="fixed bottom-4 right-4 z-50 w-64 border border-slate-700 bg-slate-900 p-3 text-xs"
         >
           <table className="w-full">
             <tbody>

@@ -1,3 +1,5 @@
+/* Matte blueprint: flat fills, 1px lines, square corners, no glow, no blur, no lift. */
+
 .header {
     top: 0;
     left: 0;
@@ -7,39 +9,31 @@
     display: flex;
     justify-content: center;
     position: fixed;
-    padding-top: 15px;
+    padding-top: 12px;
 }
 
 .navbar {
     display: flex;
     flex-direction: row;
-    color: #00bdff;
+    color: #84d2fb;
     width: 100%;
     margin-left: 12px;
     margin-right: 12px;
     align-items: center;
-    background: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 
-        0 4px 30px rgba(0, 0, 0, 0.4), 
-        inset 0 1px 1px rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #0c2340;
+    border: 1px solid #38598a;
+    border-radius: 0;
     justify-content: space-between;
     max-width: 1200px;
-    padding: 12px 24px;
+    padding: 10px 20px;
 }
 
 .navbar:hover {
-      border-color: rgba(56, 189, 248, 0.25); 
-  box-shadow: 
-    0 10px 40px rgba(0, 0, 0, 0.6),
-    0 0 20px rgba(56, 189, 248, 0.05);
+    border-color: #84d2fb;
 }
 
 .navbarButtons {
-    color: aquamarine;    
+    color: #afcbe8;
 }
 
 .navbarButtons:hover {
@@ -55,6 +49,7 @@
     position: relative;
 }
 
+/* flat sheet instead of the old photo backdrop */
 .mainContainer::before {
     content: "";
     position: fixed;
@@ -62,12 +57,8 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(15, 23, 42, 0.35);
-    background-image: linear-gradient(rgba(2, 6, 23, 0.35), rgba(2, 6, 23, 0.35)), url('/DRONEBG.jpg');
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    z-index: -1; 
+    background: #0c2340;
+    z-index: -1;
     pointer-events: none;
 }
 
@@ -77,10 +68,9 @@
     width: 100%;
     max-width: 600px;
     margin: 40px auto 0 auto;
-    background: rgba(13, 15, 19, 0.9);
-    border: 1px solid #4b65bd; 
+    background: #123059;
+    border: 1px solid #38598a;
     padding: 10px;
-    box-shadow: 0 0 15px #00bdff;
 }
 
 .FAQstyle {
@@ -89,21 +79,19 @@
 }
 
 .FAQlist {
-    color: #00bdff; 
+    color: #84d2fb;
     font-family: ui-monospace, monospace;
-    border-bottom: 1px dashed rgba(0, 255, 102, 0.3);
+    border-bottom: 1px dashed #38598a;
     font-size: 17px;
     padding: 16px 20px;
     cursor: pointer;
-    list-style: none; 
+    list-style: none;
     text-align: left;
-    transition: all 0.2s ease;
 }
 
 .FAQlist:hover {
-    background-color: rgba(37, 61, 139, 0.07);
-    text-shadow: 0 0 8px #00bdff;
-    padding-left: 26px; 
+    background-color: #1f4578;
+    color: #ffffff;
 }
 
 .FAQcontent {
@@ -113,13 +101,13 @@
 }
 
 :global(html), :global(body) {
-    scrollbar-width: none; 
-    -ms-overflow-style: none; 
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     overflow-x: hidden;
 }
 
 :global(html)::-webkit-scrollbar, :global(body)::-webkit-scrollbar {
-    display: none; 
+    display: none;
 }
 
 .showcaseSection {
@@ -134,16 +122,15 @@
     margin: 0 auto 1rem auto;
     max-width: 400px;
     padding: 6px 24px;
-    text-align: center;    
+    text-align: center;
     font-family: ui-monospace, monospace;
-    color: rgba(255, 255, 255);
+    color: #ffffff;
     letter-spacing: 0.1em;
-    font-weight: 200;
+    font-weight: 400;
     font-size: larger;
-    background: #0f172a;
-    border-radius: 8px; 
-    border: 1px solid rgba(255, 255, 255, 0.05); 
-    
+    background: #123059;
+    border-radius: 0;
+    border: 1px solid #38598a;
     position: relative;
 }
 
@@ -170,26 +157,16 @@
 
 .blueprintCard {
     width: 320px;
-    background-color: #0f172a;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-blend-mode: multiply; 
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: #123059;
+    border: 1px solid #38598a;
     padding: 1.5rem;
-    border-radius: 12px;
+    border-radius: 0;
     flex-shrink: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
+
 .blueprintCard:hover {
-    transform: translateY(-4px);
-    background-color: rgba(6, 26, 18, 0.85);
-    border-color: rgba(0, 255, 102, 0.5);    
-    box-shadow: 
-        0 12px 30px rgba(0, 0, 0, 0.5),
-        0 0 20px rgba(0, 255, 102, 0.15),
-        inset 0 0 10px rgba(0, 255, 102, 0.05);
+    background-color: #163560;
+    border-color: #84d2fb;
 }
 
 .cardTitle {
@@ -200,14 +177,14 @@
 }
 
 .cardCreator {
-    color: #00ff66;
+    color: #84d2fb;
     font-family: ui-monospace, monospace;
     font-size: 13px;
     margin-bottom: 12px;
 }
 
 .cardDescription {
-    color: rgba(255, 255, 255, 0.65);
+    color: #cfe1f4;
     font-size: 14px;
     line-height: 1.5;
 }

@@ -1,54 +1,65 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/roles";
-import { postToChannel } from "@/lib/slack";
 import { logAudit } from "@/lib/audit";
+import { actorOf } from "@/lib/review/actor";
+import { NativeError, castVote, isNativeId } from "@/lib/review/native";
+import { decideInSidekick, loadProject } from "@/lib/review/source";
+import { notifyDecision, notifyProgress } from "@/lib/slack-notify";
+import { postToChannel } from "@/lib/slack";
 
-export async function updateShipStatus(
-  projectId: string,
-  nextStatus: "approved" | "rejected"
-) {
+const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+
+function back(id: string, kind: "ok" | "err", msg: string): never {
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/reviewer");
+  revalidatePath(`/dashboard/reviewer/${id}`);
+  redirect(`/dashboard/reviewer/${encodeURIComponent(id)}?${kind}=${encodeURIComponent(msg.slice(0, 300))}`);
+}
+
+/** Approve or reject the project's current submission. Works for Sidekick and native projects. */
+export async function reviewAction(fd: FormData) {
   const session = await requireRole("reviewer");
+  const me = actorOf(session);
 
-  if (typeof projectId !== "string" || !projectId) {
-    return { success: false, error: "Invalid project." };
-  }
-  if (nextStatus !== "approved" && nextStatus !== "rejected") {
-    return { success: false, error: "Invalid status." };
-  }
+  const projectId = str(fd, "projectId", 100);
+  const decision = str(fd, "decision", 20);
+  const feedback = str(fd, "feedback", 2000);
+  if (!projectId) redirect("/dashboard/reviewer");
+  if (decision !== "approved" && decision !== "rejected") back(projectId, "err", "Pick approve or reject.");
 
-  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://takeoff.vercel.app";
+  let message = "";
+  let failure = "";
 
   try {
-    const res = await fetch(`${baseUrl}/api/sidekick`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.SIDEKICK_SECRET}`,
-      },
-      body: JSON.stringify({
-        action: nextStatus === "approved" ? "APPROVE_PROJECT" : "REJECT_PROJECT",
-        input: { id: projectId },
-      }),
-    });
-
-    if (!res.ok) throw new Error(`Backend returned status code: ${res.status}`);
-
-    const who = session.user.name ?? session.user.id;
-    await postToChannel(
-      nextStatus === "approved" ? "shipped" : "review",
-      `Project ${projectId} was ${nextStatus} by ${who}.`
-    );
-    await logAudit(session.user.id, `project.${nextStatus}`, projectId);
-
-    revalidatePath(`/dashboard`);
-    revalidatePath(`/dashboard/reviewer`);
-    revalidatePath(`/dashboard/${projectId}`);
-
-    return { success: true };
-  } catch (error) {
-    console.error("[Server Action Error] Status update failed:", error);
-    return { success: false, error: "Failed to submit evaluation to Sidekick." };
+    if (isNativeId(projectId)) {
+      const r = await castVote(projectId, me, decision as "approved" | "rejected", feedback, str(fd, "hours", 10));
+      await logAudit(me.id, `review.vote.${decision}`, projectId);
+      if (r.decided) {
+        await logAudit(me.id, `project.${r.decided}`, projectId);
+        await notifyDecision(r.project, r.decided === "approved" ? "approved" : "rejected", me.name, feedback);
+        message = `Submission ${r.decided}.`;
+      } else {
+        await notifyProgress(r.project, r.approvals, r.rejections, r.required, me.name);
+        message = `Vote recorded. Approvals ${r.approvals} of ${r.required}, rejections ${r.rejections} of ${r.required}.`;
+      }
+    } else {
+      const project = await loadProject(projectId);
+      await decideInSidekick(projectId, decision as "approved" | "rejected");
+      await postToChannel(decision === "approved" ? "shipped" : "review", `Project ${project?.title ?? projectId} was ${decision} by ${me.name}.`);
+      await logAudit(me.id, `project.${decision}`, projectId);
+      message = `Submission ${decision}.`;
+    }
+  } catch (e) {
+    if (e instanceof NativeError) failure = e.message;
+    else {
+      console.error("[review action]", e);
+      failure = "Couldn't save that review. Try again in a moment.";
+    }
   }
+
+  if (failure) back(projectId, "err", failure);
+  back(projectId, "ok", message);
 }

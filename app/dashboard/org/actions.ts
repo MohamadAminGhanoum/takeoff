@@ -8,8 +8,11 @@ import { BOTS, dm, lookupSlackIdByEmail, postToChannel, testBot, type Bot } from
 import { logAudit } from "@/lib/audit";
 import { saveSettings } from "@/lib/settings";
 import { splitEntries } from "@/lib/org/stats";
+import { AppError, decideApplication } from "@/lib/reviewerApps";
+import { notifyApplicationResult, postDigest } from "@/lib/slack-notify";
+import { loadProjects } from "@/lib/review/source";
 
-const TABS = ["overview", "projects", "support", "reviewers", "messages", "settings", "log"];
+const TABS = ["overview", "projects", "support", "reviewers", "applications", "messages", "settings", "log"];
 
 function back(kind: "ok" | "err", msg: string, tab = "overview"): never {
   revalidatePath("/dashboard/org");
@@ -131,10 +134,17 @@ export async function saveSettingsAction(fd: FormData) {
     back("err", "RSVP count must be a number from 0 to 1,000,000.", "settings");
   }
 
+  const required = Number.parseInt(str(fd, "reviewsRequired", 2), 10);
+  if (!Number.isFinite(required) || required < 1 || required > 3) {
+    back("err", "Reviews required must be 1, 2 or 3.", "settings");
+  }
+
   const settings = {
     rsvpCount: n,
     submissionsOpen: fd.get("submissionsOpen") === "on",
     banner: str(fd, "banner", 200),
+    reviewsRequired: required,
+    reviewerAppsOpen: fd.get("reviewerAppsOpen") === "on",
   };
 
   let failed = false;
@@ -159,4 +169,38 @@ export async function checkBotsAction() {
     parts.push(`${bot}: ${r.ok ? "ok" : (r.error ?? "failed")}`);
   }
   back("ok", parts.join(" · "), "messages");
+}
+
+
+export async function decideApplicationAction(fd: FormData) {
+  const session = await requireRole("org");
+  const id = str(fd, "id", 40);
+  const accept = str(fd, "decision", 10) === "accept";
+  const note = str(fd, "note", 600);
+
+  let msg = "";
+  let failure = "";
+  try {
+    const app = await decideApplication(id, session.user.id, accept, note);
+    await logAudit(session.user.id, accept ? "reviewer.app.accept" : "reviewer.app.decline", app.id);
+    await notifyApplicationResult(app.slackId, accept, note);
+    msg = `${accept ? "Accepted" : "Declined"} ${app.name}.`;
+  } catch (e) {
+    if (e instanceof AppError) failure = e.message;
+    else {
+      console.error("decideApplication failed", e);
+      failure = "Couldn't save that decision.";
+    }
+  }
+  if (failure) back("err", failure, "applications");
+  back("ok", msg, "applications");
+}
+
+export async function postDigestAction() {
+  const session = await requireRole("org");
+  const { projects } = await loadProjects();
+  const r = await postDigest(projects);
+  if (!r.ok) back("err", `Slack said: ${r.error ?? "unknown error"}`, "messages");
+  await logAudit(session.user.id, "slack.digest", `${projects.length} projects`);
+  back("ok", "Posted the queue digest to the review channel.", "messages");
 }

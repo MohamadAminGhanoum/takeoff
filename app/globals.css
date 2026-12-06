@@ -3,8 +3,49 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Matte blueprint theme.
+  Rules: opaque fills only, no blur, no glow, no shadows, square corners,
+  1px drafting lines. The Tailwind slate and sky ramps are remapped below, so every
+  existing slate-* / sky-* class lands on the blueprint palette automatically.
+*/
 
+@theme {
+  /* paper (slate ramp: dark navy -> chalk) */
+  --color-slate-50: #f0f6fd;
+  --color-slate-100: #e3eefa;
+  --color-slate-200: #cfe1f4;
+  --color-slate-300: #afcbe8;
+  --color-slate-400: #89aed6;
+  --color-slate-500: #6890bb;
+  --color-slate-600: #4d729f;
+  --color-slate-700: #38598a;
+  --color-slate-800: #2a4a79;
+  --color-slate-900: #163560;
+  --color-slate-950: #0c2340;
 
+  /* ink (sky ramp: drafting cyan) */
+  --color-sky-50: #effaff;
+  --color-sky-100: #d6f1ff;
+  --color-sky-200: #b0e3ff;
+  --color-sky-300: #84d2fb;
+  --color-sky-400: #55bdf0;
+  --color-sky-500: #2fa3dc;
+  --color-sky-600: #2183b9;
+  --color-sky-700: #1b6794;
+  --color-sky-800: #184f72;
+  --color-sky-900: #153f5a;
+  --color-sky-950: #0f2c40;
+
+  /* flat, no soft shadows anywhere */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -51,86 +92,107 @@
 }
 
 :root {
-  --background: oklch(0.12 0.025 255); 
-  --foreground: oklch(0.85 0.05 220);
-  --card: oklch(0.15 0.03 255 / 35%);
-  --card-foreground: oklch(0.92 0.04 220);
-  --popover: oklch(0.14 0.03 255 / 85%);
-  --popover-foreground: oklch(0.95 0.02 220);
-  --primary: oklch(0.62 0.16 245);
-  --primary-foreground: oklch(0.98 0.01 240);
-  --secondary: oklch(0.20 0.04 255 / 40%);
-  --secondary-foreground: oklch(0.88 0.03 220);
-  --muted: oklch(0.18 0.03 255 / 50%);
-  --muted-foreground: oklch(0.65 0.05 230);
-  --accent: oklch(0.22 0.08 250 / 30%);
-  --accent-foreground: oklch(0.92 0.12 245);
+  --background: #0c2340;
+  --foreground: #e3eefa;
+  --card: #123059;
+  --card-foreground: #e3eefa;
+  --popover: #123059;
+  --popover-foreground: #e3eefa;
+  --primary: #84d2fb;
+  --primary-foreground: #0c2340;
+  --secondary: #1b3c6b;
+  --secondary-foreground: #cfe1f4;
+  --muted: #163560;
+  --muted-foreground: #89aed6;
+  --accent: #1f4578;
+  --accent-foreground: #f0f6fd;
 
-  --destructive: oklch(0.55 0.22 25);
-  --border: oklch(0.55 0.15 250 / 12%);
-  --input: oklch(0.55 0.15 250 / 18%);
-  --ring: oklch(0.62 0.16 245 / 40%);
+  --destructive: #f07167;
+  --border: #38598a;
+  --input: #4d729f;
+  --ring: #84d2fb;
 
-  --radius: 0.5rem;
+  --chart-1: #84d2fb;
+  --chart-2: #55bdf0;
+  --chart-3: #2fa3dc;
+  --chart-4: #2183b9;
+  --chart-5: #1b6794;
+
+  --sidebar: #0f2a4d;
+  --sidebar-foreground: #e3eefa;
+  --sidebar-primary: #84d2fb;
+  --sidebar-primary-foreground: #0c2340;
+  --sidebar-accent: #1f4578;
+  --sidebar-accent-foreground: #f0f6fd;
+  --sidebar-border: #38598a;
+  --sidebar-ring: #84d2fb;
+
+  /* drafting grid */
+  --grid-minor: #12305a;
+  --grid-major: #1a3f72;
+
+  --radius: 0px;
 }
-.blueprint-grid-canvas {
-  background-color: var(--background);
-  background-image: 
-    linear-gradient(to right, oklch(0.62 0.16 245 / 3%) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.62 0.16 245 / 3%) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
 
-
+/* one theme only: the .dark class no longer swaps palettes */
 .dark {
-  --background: oklch(0.148 0.004 228.8);
-  --foreground: oklch(0.987 0.002 197.1);
-  --card: oklch(0.218 0.008 223.9);
-  --card-foreground: oklch(0.987 0.002 197.1);
-  --popover: oklch(0.218 0.008 223.9);
-  --popover-foreground: oklch(0.987 0.002 197.1);
-  --primary: oklch(0.424 0.199 265.638);
-  --primary-foreground: oklch(0.97 0.014 254.604);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.275 0.011 216.9);
-  --muted-foreground: oklch(0.723 0.014 214.4);
-  --accent: oklch(0.275 0.011 216.9);
-  --accent-foreground: oklch(0.987 0.002 197.1);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.56 0.021 213.5);
-  --chart-1: oklch(0.828 0.111 230.318);
-  --chart-2: oklch(0.685 0.169 237.323);
-  --chart-3: oklch(0.588 0.158 241.966);
-  --chart-4: oklch(0.5 0.134 242.749);
-  --chart-5: oklch(0.443 0.11 240.79);
-  --sidebar: oklch(0.218 0.008 223.9);
-  --sidebar-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  --sidebar-accent: oklch(0.275 0.011 216.9);
-  --sidebar-accent-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.56 0.021 213.5);
+  color-scheme: dark;
 }
 
+/* Blueprint sheet: fine grid every 16px, heavier line every 80px, flat fill. */
+.blueprint-grid-canvas,
+body {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  background-attachment: fixed;
+}
+
+/* Panels and title blocks used by the shared components. */
+.bp-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.bp-label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.bp-rule {
+  border: 0;
+  border-top: 1px dashed var(--border);
+}
 
 @layer base {
   * {
     border-color: var(--border);
-    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
-    @apply border-border outline-ring/50;
+    outline-color: var(--ring);
   }
   body {
-    background-color: var(--background);
     color: var(--foreground);
-    @apply bg-background text-foreground;
   }
   html {
     font-family: var(--font-sans);
     @apply font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  input,
+  select,
+  textarea {
+    border-radius: 0;
   }
 }
 

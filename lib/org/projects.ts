@@ -1,24 +1,12 @@
-import { NextRequest } from "next/server";
-import { POST as sidekick } from "@/lib/sidekick/route";
+import { loadProjects } from "@/lib/review/source";
 import type { Project } from "@/lib/sidekick/types";
 
-export async function fetchProjects(): Promise<{ ok: boolean; projects: Project[] }> {
+/** Every submitted project from Sidekick and the native review system. `ok` is false only when neither could be read. */
+export async function fetchProjects(): Promise<{ ok: boolean; projects: Project[]; sidekick: "ok" | "down"; native: "ok" | "down" }> {
   try {
-    const req = new NextRequest("http://localhost:3000/api/sidekick", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.SIDEKICK_SECRET || ""}`,
-      },
-      body: JSON.stringify({ action: "GET_ALL_PROJECTS" }),
-    });
-    const res = await sidekick(req);
-    if (!res.ok) return { ok: false, projects: [] };
-    const data = await res.json();
-    if (!Array.isArray(data)) return { ok: false, projects: [] };
-    // Only projects that have been submitted at least once are reviewable.
-    return { ok: true, projects: (data as Project[]).filter((p) => p.ships?.length > 0) };
+    const r = await loadProjects();
+    return { ok: r.sidekick === "ok" || r.native === "ok", projects: r.projects, sidekick: r.sidekick, native: r.native };
   } catch {
-    return { ok: false, projects: [] };
+    return { ok: false, projects: [], sidekick: "down", native: "down" };
   }
 }

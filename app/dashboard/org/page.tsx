@@ -4,7 +4,9 @@ import { requireRole } from "@/lib/roles";
 import { listReviewers, type Reviewer } from "@/lib/reviewers";
 import { listAudit, type AuditEntry } from "@/lib/audit";
 import { getSettings } from "@/lib/settings";
-import { BOTS, BOT_LABEL, botStatus } from "@/lib/slack";
+import { BOTS, BOT_LABEL, botStatus, interactivityConfigured, listSlackLog, type SlackLogEntry } from "@/lib/slack";
+import { listApplications, type ReviewerApp } from "@/lib/reviewerApps";
+import { helpHome, helpSearchUrl } from "@/lib/unifiedhelp";
 import { fetchProjects } from "@/lib/org/projects";
 import { loadStats, loadTickets } from "@/lib/nephthys/client";
 import SupportTab from "@/components/support/SupportTab";
@@ -38,6 +40,8 @@ import {
   dmReviewersAction,
   saveSettingsAction,
   checkBotsAction,
+  decideApplicationAction,
+  postDigestAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +51,7 @@ const TABS = [
   { key: "projects", label: "Projects" },
   { key: "support", label: "Support" },
   { key: "reviewers", label: "Reviewers" },
+  { key: "applications", label: "Applications" },
   { key: "messages", label: "Messages" },
   { key: "settings", label: "Settings" },
   { key: "log", label: "Log" },
@@ -117,6 +122,11 @@ export default async function OrgDash({ searchParams }: { searchParams: Promise<
     fetchProjects(),
   ]);
   const { ok: projectsOk, projects } = projectData;
+  const [applications, slackLog] = await Promise.all([
+    listApplications().catch(() => [] as ReviewerApp[]),
+    tab === "messages" ? listSlackLog(30) : Promise.resolve([] as SlackLogEntry[]),
+  ]);
+  const pendingApps = applications.filter((a) => a.status === "pending").length;
 
   // Only talk to Nephthys when the Support tab is open.
   const [supportStats, supportTickets] =
@@ -143,12 +153,15 @@ export default async function OrgDash({ searchParams }: { searchParams: Promise<
               data-tab-key={i + 1}
               aria-current={tab === t.key ? "page" : undefined}
               className={`-mb-px border-b-2 px-3 py-1.5 ${
-                tab === t.key
+ tab === t.key
                   ? "border-sky-400 text-slate-100"
                   : "border-transparent text-slate-500 hover:text-slate-300"
               }`}
             >
               {t.label}
+              {t.key === "applications" && pendingApps > 0 ? (
+                <span className="ml-1.5 text-xs tabular-nums text-amber-300">{pendingApps}</span>
+              ) : null}
               {t.key === "projects" && projectsOk ? (
                 <span className="ml-1.5 text-xs tabular-nums text-slate-500">{statusCounts(projects).pending}</span>
               ) : null}
@@ -156,19 +169,32 @@ export default async function OrgDash({ searchParams }: { searchParams: Promise<
           ))}
         </nav>
 
-        {sp.ok && <p className="mt-3 border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-emerald-200">{sp.ok}</p>}
-        {sp.err && <p className="mt-3 border border-rose-800 bg-rose-950/40 px-3 py-2 text-rose-200">{sp.err}</p>}
+        {sp.ok && <p className="mt-3 border border-emerald-800 bg-emerald-950 px-3 py-2 text-emerald-200">{sp.ok}</p>}
+        {sp.err && <p className="mt-3 border border-rose-800 bg-rose-950 px-3 py-2 text-rose-200">{sp.err}</p>}
 
         <div className="mt-4 space-y-4">
           {tab === "overview" && (
             <Overview projects={projects} projectsOk={projectsOk} reviewers={reviewers} settings={settings} audit={audit} />
           )}
           {tab === "projects" && <ProjectsTab projects={projects} projectsOk={projectsOk} sp={sp} />}
+          {tab === "support" && helpHome() && (
+            <p className="border border-slate-800 px-3 py-2 text-slate-300">
+              Unified Help:{" "}
+              <a href={helpHome() as string} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">
+                open the ticket dashboard
+              </a>
+              {" · "}
+              <a href={helpSearchUrl("takeoff") as string} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">
+                search for Takeoff tickets
+              </a>
+            </p>
+          )}
           {tab === "support" && supportStats && supportTickets && (
             <SupportTab stats={supportStats} tickets={supportTickets} projects={projects} projectsOk={projectsOk} />
           )}
           {tab === "reviewers" && <ReviewersTab reviewers={reviewers} q={(sp.q ?? "").trim().slice(0, 100)} />}
-          {tab === "messages" && <MessagesTab />}
+          {tab === "applications" && <ApplicationsTab apps={applications} />}
+          {tab === "messages" && <MessagesTab log={slackLog} />}
           {tab === "settings" && <SettingsTab settings={settings} />}
           {tab === "log" && <LogTab audit={audit} sp={sp} />}
         </div>
@@ -182,7 +208,7 @@ export default async function OrgDash({ searchParams }: { searchParams: Promise<
 function NoProjects() {
   return (
     <p className="border border-slate-800 px-3 py-2 text-slate-400">
-      Project data isn&apos;t connected, so project numbers are empty. Reviewers, settings and messages still work.
+      Neither Sidekick nor the native review system could be read, so project numbers are empty. Reviewers, settings and messages still work.
     </p>
   );
 }
@@ -312,7 +338,7 @@ function ProjectsTab({ projects, projectsOk, sp }: { projects: Project[]; projec
         key={label}
         href={href("projects", { ...keep, status, page: "" })}
         className={`border px-2 py-1 text-xs ${
-          active ? "border-slate-400 bg-slate-800 text-slate-100" : "border-slate-700 text-slate-400 hover:text-slate-200"
+ active ? "border-slate-400 bg-slate-800 text-slate-100" : "border-slate-700 text-slate-400 hover:text-slate-200"
         }`}
       >
         {label} <span className="tabular-nums text-slate-500">{n}</span>
@@ -523,7 +549,79 @@ function ReviewersTab({ reviewers, q }: { reviewers: Reviewer[]; q: string }) {
 
 /* ------------------------------------------------------------------ */
 
-function MessagesTab() {
+function ApplicationsTab({ apps }: { apps: ReviewerApp[] }) {
+  const pending = apps.filter((a) => a.status === "pending");
+  const done = apps.filter((a) => a.status !== "pending").slice(0, 20);
+  return (
+    <>
+      <Panel title="Waiting for a decision" note="Accepting adds them as a reviewer and sends a Slack DM.">
+        {pending.length === 0 ? (
+          <p className="text-slate-500">No applications waiting.</p>
+        ) : (
+          <ul className="divide-y divide-slate-800">
+            {pending.map((a) => (
+              <li key={a.id} className="space-y-2 py-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-semibold text-slate-100">{a.name}</span>
+                  <span className="text-xs text-slate-500">
+                    {fmtDate(a.createdAt)} · {a.hoursPerWeek}h/week · {a.slackId ?? a.email ?? "no contact"}
+                  </span>
+                </div>
+                <p className="whitespace-pre-wrap text-slate-300"><span className="text-slate-500">Why: </span>{a.why}</p>
+                <p className="whitespace-pre-wrap text-slate-300"><span className="text-slate-500">Experience: </span>{a.experience}</p>
+                {a.hardware && <p className="text-slate-300"><span className="text-slate-500">Hardware: </span>{a.hardware}</p>}
+                <form action={decideApplicationAction} className="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="id" value={a.id} />
+                  <input name="note" maxLength={600} placeholder="Note to them (required to decline)" className={`${field} max-w-sm`} />
+                  <button type="submit" name="decision" value="accept" className={btnPrimary}>
+                    Accept
+                  </button>
+                  <button type="submit" name="decision" value="decline" className={btn}>
+                    Decline
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <div className="overflow-x-auto border border-slate-800">
+        <table className="w-full min-w-[520px] border-collapse">
+          <thead className="bg-slate-900">
+            <tr>
+              <th className={th}>Applicant</th>
+              <th className={th}>Result</th>
+              <th className={th}>Decided</th>
+              <th className={th}>By</th>
+            </tr>
+          </thead>
+          <tbody>
+            {done.map((a) => (
+              <tr key={a.id} className="hover:bg-slate-900">
+                <td className={td}>{a.name}</td>
+                <td className={`${td} ${a.status === "accepted" ? "text-emerald-300" : "text-rose-300"}`}>{a.status}</td>
+                <td className={`${td} tabular-nums text-slate-400`}>{a.decidedAt ? fmtDate(a.decidedAt) : ""}</td>
+                <td className={`${td} font-mono text-xs text-slate-500`}>{a.decidedBy}</td>
+              </tr>
+            ))}
+            {done.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-2 py-6 text-center text-slate-500">
+                  No past decisions.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function MessagesTab({ log }: { log: SlackLogEntry[] }) {
   const bots = botStatus();
   return (
     <>
@@ -569,11 +667,41 @@ function MessagesTab() {
                 ))}
               </tbody>
             </table>
-            <form action={checkBotsAction} className="mt-2">
-              <button type="submit" className={btn}>
-                Check connections
-              </button>
-            </form>
+            <p className={`mt-2 text-xs ${interactivityConfigured() ? "text-emerald-300" : "text-slate-500"}`}>
+              {interactivityConfigured()
+                ? "Slash command and Claim button are on (signing secret set)."
+                : "Set SLACK_SIGNING_SECRET to turn on /takeoff and the Claim button."}
+            </p>
+            <div className="mt-2 flex gap-2">
+              <form action={checkBotsAction}>
+                <button type="submit" className={btn}>
+                  Check connections
+                </button>
+              </form>
+              <form action={postDigestAction}>
+                <button type="submit" className={btn}>
+                  Post queue digest
+                </button>
+              </form>
+            </div>
+          </Panel>
+
+          <Panel title="Recent deliveries" note="Last 30 Slack calls, retries included.">
+            {log.length === 0 ? (
+              <p className="text-slate-500">Nothing sent yet.</p>
+            ) : (
+              <ul className="divide-y divide-slate-800">
+                {log.map((l, i) => (
+                  <li key={i} className="flex gap-2 py-1 text-xs">
+                    <span className="w-24 shrink-0 tabular-nums text-slate-500">{fmtDateTime(l.at)}</span>
+                    <span className="shrink-0 font-mono text-slate-300">{l.bot}</span>
+                    <span className="shrink-0 font-mono text-slate-400">{l.method}</span>
+                    <span className={l.ok ? "text-emerald-300" : "text-rose-300"}>{l.ok ? "ok" : l.error}</span>
+                    {l.attempts > 1 && <span className="text-slate-500">{l.attempts} tries</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Panel>
         </div>
       </div>
@@ -594,6 +722,14 @@ function SettingsTab({ settings }: { settings: Awaited<ReturnType<typeof getSett
         <label className="flex items-center gap-2 text-slate-300">
           <input type="checkbox" name="submissionsOpen" defaultChecked={settings.submissionsOpen} />
           Submissions open
+        </label>
+        <label className="block text-slate-300">
+          Reviews needed to decide a native project (1 to 3)
+          <input name="reviewsRequired" type="number" min={1} max={3} defaultValue={settings.reviewsRequired} className={`${field} mt-1`} />
+        </label>
+        <label className="flex items-center gap-2 text-slate-300">
+          <input type="checkbox" name="reviewerAppsOpen" defaultChecked={settings.reviewerAppsOpen} />
+          Reviewer applications open
         </label>
         <label className="block text-slate-300">
           Banner message (optional)

@@ -117,7 +117,7 @@ export default function SupportTab({
   }
 
   if (!stats.ok) {
-    return <p className="border border-rose-800 bg-rose-950/40 px-3 py-2 text-rose-200">{stats.message}</p>;
+    return <p className="border border-rose-800 bg-rose-950 px-3 py-2 text-rose-200">{stats.message}</p>;
   }
 
   const s = stats.stats;

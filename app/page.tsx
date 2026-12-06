@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import SceneBackground from "@/components/SceneBackground";
 
 const SLACK_URL = "https://app.slack.com/client/E09V59WQY1E/C0BATDA4MEF";
 const RSVP_URL = "https://rsvp.hackclub.community/take-off";
@@ -125,7 +124,7 @@ const footerLinks = [
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-block rounded-full border border-amber-400/40 bg-amber-400/5 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
+    <span className="inline-block rounded-none border border-sky-700 bg-sky-900 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-sky-300">
       {children}
     </span>
   );
@@ -163,9 +162,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#0a1220] text-white">
-      {/* Background stays put — no scroll parallax, no repaints */}
-        <SceneBackground />
+    <div className="relative min-h-screen bg-slate-950 text-white">
 
       {/* Decorative sticker layer — clipped so it can't hit the copy */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[820px] select-none overflow-hidden">
@@ -173,56 +170,56 @@ export default function Home() {
           src="/flag-standalone.png"
           alt=""
           aria-hidden="true"
-          className="hidden md:block absolute top-48 left-4 w-45 rotate-12 opacity-70"
+          className="hidden md:block absolute top-48 left-4 w-45 rotate-12"
         />
         <img
           src="/flag-standalone-bw.webp"
           alt=""
           aria-hidden="true"
-          className="hidden md:block absolute top-64 right-8 w-48 opacity-60"
+          className="hidden md:block absolute top-64 right-8 w-48"
         />
         <img
           src="/airplane.png"
           alt=""
           aria-hidden="true"
-          className="hidden lg:block absolute top-32 right-24 w-60 -rotate-12 opacity-50"
+          className="hidden lg:block absolute top-32 right-24 w-60 -rotate-12"
         />
       </div>
 
-      {/* Fixed glass navbar */}
+      {/* Fixed navbar */}
       <header className="fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4">
-        <nav className="flex w-full max-w-6xl items-center justify-between rounded-2xl border border-white/15 bg-slate-950/70 px-5 py-3 shadow-xl backdrop-blur-md">
+        <nav className="flex w-full max-w-6xl items-center justify-between rounded-none border border-border bg-slate-950 px-5 py-3">
           <Link
             href="/"
-            className="font-mono text-sm font-bold tracking-widest text-amber-300"
+            className="font-mono text-sm font-bold tracking-widest text-sky-300"
           >
             TAKEOFF
           </Link>
           <div className="hidden items-center gap-6 text-sm text-slate-200 sm:flex">
-            <a href="#about" className="transition-colors hover:text-amber-300">
+            <a href="#about" className="transition-colors hover:text-sky-300">
               about
             </a>
-            <a href="#how" className="transition-colors hover:text-amber-300">
+            <a href="#how" className="transition-colors hover:text-sky-300">
               how it works
             </a>
-            <a href="#showcase" className="transition-colors hover:text-amber-300">
+            <a href="#showcase" className="transition-colors hover:text-sky-300">
               projects
             </a>
-            <a href="#faq" className="transition-colors hover:text-amber-300">
+            <a href="#faq" className="transition-colors hover:text-sky-300">
               faq
             </a>
             <a
               href={SLACK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-amber-300"
+              className="transition-colors hover:text-sky-300"
             >
               slack
             </a>
           </div>
           <Link
             href={signedIn ? "/dashboard" : "/login"}
-            className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold transition-colors hover:border-amber-300 hover:text-amber-300"
+            className="rounded-none border border-border bg-card px-4 py-1.5 text-xs font-semibold transition-colors hover:border-sky-300 hover:text-sky-300"
           >
             {signedIn ? "dashboard" : "sign in"}
           </Link>
@@ -233,7 +230,7 @@ export default function Home() {
         {/* HERO */}
         <section id="about" className="mx-auto max-w-4xl px-6 text-center">
           <Label>hack club ysws · ages 13–18</Label>
-          <h1 className="mt-6 font-mono text-6xl font-bold tracking-tight text-white drop-shadow-[0_8px_40px_rgba(251,191,36,0.15)] sm:text-8xl">
+          <h1 className="mt-6 font-mono text-6xl font-bold tracking-tight text-white sm:text-8xl">
             TAKEOFF
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">
@@ -247,7 +244,7 @@ export default function Home() {
               href={RSVP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-amber-400 px-8 py-3.5 font-bold text-slate-950 transition-transform hover:scale-105 hover:bg-amber-300"
+              className="rounded-none bg-sky-400 px-8 py-3.5 font-bold text-slate-950 transition-colors hover:bg-sky-200"
             >
               RSVP for Takeoff
             </a>
@@ -255,18 +252,18 @@ export default function Home() {
               href={SLACK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-white/25 bg-slate-950/50 px-8 py-3.5 font-semibold text-white backdrop-blur transition-colors hover:border-amber-300 hover:text-amber-300"
+              className="rounded-none border border-border bg-slate-950 px-8 py-3.5 font-semibold text-white transition-colors hover:border-sky-300 hover:text-sky-300"
             >
               Join the Slack
             </a>
           </div>
 
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-950/65 px-4 py-1.5 text-sm backdrop-blur">
+          <div className="mt-6 inline-flex items-center gap-2 rounded-none bg-slate-950 px-4 py-1.5 text-sm">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-400" />
             </span>
-            <span className="font-semibold text-amber-300">
+            <span className="font-semibold text-sky-300">
               {rsvpCount.toLocaleString()}
             </span>
             <span className="text-slate-300">RSVP&apos;d</span>
@@ -282,7 +279,7 @@ export default function Home() {
             </h2>
           </div>
           <div className="relative mt-12">
-            <div className="absolute left-2 right-2 top-2 hidden h-px bg-white/10 md:block" />
+            <div className="absolute left-2 right-2 top-2 hidden h-px bg-card md:block" />
             <div className="relative flex flex-col gap-8 md:flex-row md:justify-between md:gap-0">
               {timeline.map((step) => (
                 <div
@@ -291,16 +288,16 @@ export default function Home() {
                 >
                   <div
                     className={`z-10 h-3 w-3 shrink-0 rounded-full ${
-                      step.state === "active"
-                        ? "bg-amber-400 ring-4 ring-amber-400/25 animate-pulse"
+ step.state === "active"
+                        ? "bg-sky-400 ring-4 ring-sky-700"
                         : "bg-slate-600"
                     }`}
                   />
                   <div className="md:text-center">
                     <div
                       className={`text-sm font-semibold ${
-                        step.state === "active"
-                          ? "text-amber-300"
+ step.state === "active"
+                          ? "text-sky-300"
                           : "text-slate-200"
                       }`}
                     >
@@ -324,7 +321,7 @@ export default function Home() {
           </h2>
           <p className="mt-3 text-sm text-slate-400">
             Not sure whether your idea counts? Ask in{" "}
-            <span className="text-amber-300">#takeoff-help</span> — nobody
+            <span className="text-sky-300">#takeoff-help</span> — nobody
             will bite.
           </p>
 
@@ -332,7 +329,7 @@ export default function Home() {
             {buildIdeas.map(([emoji, label]) => (
               <div
                 key={label}
-                className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left transition-colors hover:border-amber-400/50 hover:bg-white/[0.06]"
+                className="rounded-none border border-border bg-card p-4 text-left transition-colors hover:border-sky-400 hover:bg-card"
               >
                 <div className="text-2xl">{emoji}</div>
                 <div className="mt-2 text-slate-200">{label}</div>
@@ -363,7 +360,7 @@ export default function Home() {
                       href="https://hackatime.hackclub.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:decoration-amber-300"
+                      className="text-sky-300 underline decoration-sky-300/40 underline-offset-2 hover:decoration-sky-300"
                     >
                       Hackatime
                     </a>{" "}
@@ -384,9 +381,9 @@ export default function Home() {
             ].map((step) => (
               <div
                 key={step.n}
-                className="rounded-xl border border-white/10 bg-white/[0.03] p-5"
+                className="rounded-none border border-border bg-card p-5"
               >
-                <div className="font-mono text-xs text-amber-300">
+                <div className="font-mono text-xs text-sky-300">
                   {step.n} //
                 </div>
                 <h3 className="mt-1 text-lg font-bold">{step.t}</h3>
@@ -410,13 +407,13 @@ export default function Home() {
             {projects.map((p) => (
               <div
                 key={p.title}
-                className="group relative min-h-64 overflow-hidden rounded-xl border border-white/15 bg-cover bg-center p-5 shadow-lg shadow-black/40"
+                className="group relative min-h-64 overflow-hidden rounded-none border border-border bg-cover bg-center p-5"
                 style={{ backgroundImage: `url('${p.image}')` }}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-900/30" />
+                <div className="absolute inset-0 bg-slate-950" />
                 <div className="relative z-10 flex h-full flex-col justify-end">
                   <h3 className="text-lg font-bold text-white">{p.title}</h3>
-                  <div className="font-mono text-xs text-amber-300">
+                  <div className="font-mono text-xs text-sky-300">
                     by {p.creator}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-200">
@@ -437,12 +434,12 @@ export default function Home() {
             </h2>
           </div>
 
-          <div className="mt-8 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03] px-5">
+          <div className="mt-8 divide-y divide-border rounded-none border border-border bg-card px-5">
             {faqs.map((f) => (
               <details key={f.q} name="faq" className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-slate-100">
                   <span className="font-semibold">{f.q}</span>
-                  <span className="font-mono text-amber-300 transition-transform group-open:rotate-45">
+                  <span className="font-mono text-sky-300 transition-colors group-open:rotate-45">
                     +
                   </span>
                 </summary>
@@ -458,7 +455,7 @@ export default function Home() {
               href={RSVP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-amber-400 px-7 py-3 font-bold text-slate-950 transition-colors hover:bg-amber-300"
+              className="rounded-none bg-sky-400 px-7 py-3 font-bold text-slate-950 transition-colors hover:bg-sky-200"
             >
               RSVP Now
             </a>
@@ -466,7 +463,7 @@ export default function Home() {
               href={SLACK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-white/25 px-7 py-3 font-semibold text-white transition-colors hover:border-amber-300 hover:text-amber-300"
+              className="rounded-none border border-border px-7 py-3 font-semibold text-white transition-colors hover:border-sky-300 hover:text-sky-300"
             >
               Ask in #takeoff-help
             </a>
@@ -475,10 +472,10 @@ export default function Home() {
 
         {/* RESOURCES */}
         <section className="mx-auto mt-32 max-w-5xl px-6">
-          <div className="grid grid-cols-2 gap-8 border-t border-white/10 pt-10 text-left md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-8 border-t border-border pt-10 text-left md:grid-cols-3">
             {footerLinks.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-amber-300">
+                <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-sky-300">
                   {col.title}
                 </h3>
                 <ul className="space-y-2 text-sm">
@@ -488,7 +485,7 @@ export default function Home() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-slate-400 transition-colors hover:text-amber-300"
+                        className="text-slate-400 transition-colors hover:text-sky-300"
                       >
                         {link.label}
                       </a>
@@ -498,7 +495,7 @@ export default function Home() {
               </div>
             ))}
             <div>
-              <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-amber-300">
+              <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-sky-300">
                 takeoff
               </h3>
               <ul className="space-y-2 text-sm">
@@ -507,7 +504,7 @@ export default function Home() {
                     href={SLACK_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-slate-400 transition-colors hover:text-amber-300"
+                    className="text-slate-400 transition-colors hover:text-sky-300"
                   >
                     Slack
                   </a>
@@ -517,7 +514,7 @@ export default function Home() {
                     href={RSVP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-slate-400 transition-colors hover:text-amber-300"
+                    className="text-slate-400 transition-colors hover:text-sky-300"
                   >
                     RSVP
                   </a>
@@ -525,7 +522,7 @@ export default function Home() {
                 <li>
                   <Link
                     href={signedIn ? "/dashboard" : "/login"}
-                    className="text-slate-400 transition-colors hover:text-amber-300"
+                    className="text-slate-400 transition-colors hover:text-sky-300"
                   >
                     {signedIn ? "Dashboard" : "Sign in"}
                   </Link>
@@ -543,7 +540,7 @@ export default function Home() {
               href="https://hackclub.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-300 hover:underline"
+              className="text-sky-300 hover:underline"
             >
               Hack Club
             </a>{" "}
@@ -557,7 +554,7 @@ export default function Home() {
               href={SLACK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-300 hover:underline"
+              className="text-sky-300 hover:underline"
             >
               the Slack
             </a>

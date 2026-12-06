@@ -26,7 +26,7 @@ function ChecklistBlock({
     setChecked((prev) => ({ ...prev, [idx]: !prev[idx] }));
 
   return (
-    <div className="my-6 rounded-xl border border-sky-500/25 bg-slate-900/70 p-5">
+    <div className="my-6 rounded-none border border-sky-700 bg-slate-900 p-5">
       {title && (
         <div className="mb-3 font-mono text-xs uppercase tracking-widest text-sky-300">
           {title}
@@ -45,7 +45,7 @@ function ChecklistBlock({
                 {isDone ? (
                   <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 ) : (
-                  <Square className="mt-0.5 h-4 w-4 shrink-0 text-sky-400/70" />
+                  <Square className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
                 )}
                 <span
                   className={
@@ -113,17 +113,17 @@ function renderBlock(block: DocBlock, idx: number) {
     case "callout": {
       const styles = {
         tip: {
-          wrap: "border-emerald-500/30 bg-emerald-950/20",
+          wrap: "border-emerald-700 bg-emerald-950",
           title: "text-emerald-300",
           Icon: Info,
         },
         warning: {
-          wrap: "border-amber-500/30 bg-amber-950/20",
+          wrap: "border-amber-700 bg-amber-950",
           title: "text-amber-300",
           Icon: AlertTriangle,
         },
         atc: {
-          wrap: "border-sky-500/30 bg-sky-950/30",
+          wrap: "border-sky-700 bg-sky-950",
           title: "text-sky-300",
           Icon: Radio,
         },
@@ -131,7 +131,7 @@ function renderBlock(block: DocBlock, idx: number) {
       const Icon = styles.Icon;
 
       return (
-        <div key={idx} className={`my-6 rounded-xl border p-4 ${styles.wrap}`}>
+        <div key={idx} className={`my-6 rounded-none border p-4 ${styles.wrap}`}>
           <div
             className={`mb-1 flex items-center gap-2 font-mono text-xs font-semibold tracking-wider uppercase ${styles.title}`}
           >
@@ -150,7 +150,7 @@ function renderBlock(block: DocBlock, idx: number) {
             <Link
               key={card.title}
               href={card.href}
-              className="group rounded-xl border border-slate-800 bg-slate-900/70 p-5 transition-all hover:border-sky-500/60 hover:bg-slate-900"
+              className="group rounded-none border border-slate-800 bg-slate-900 p-5 transition-all hover:border-sky-500 hover:bg-slate-900"
             >
               <div className="font-mono text-[11px] tracking-widest text-sky-400">
                 {card.badge}
@@ -172,10 +172,10 @@ function renderBlock(block: DocBlock, idx: number) {
       return (
         <div
           key={idx}
-          className="my-6 overflow-hidden rounded-xl border border-slate-800 bg-slate-950"
+          className="my-6 overflow-hidden rounded-none border border-slate-800 bg-slate-950"
         >
           {block.label && (
-            <div className="border-b border-slate-800 bg-slate-900/80 px-4 py-2 font-mono text-[11px] tracking-widest text-slate-400">
+            <div className="border-b border-slate-800 bg-slate-900 px-4 py-2 font-mono text-[11px] tracking-widest text-slate-400">
               {block.label}
             </div>
           )}
@@ -203,7 +203,7 @@ export default function DocRenderer({ page }: { page: DocPage }) {
         {page.description}
       </p>
 
-      <div className="mt-8 border-t border-slate-800/80 pt-4">
+      <div className="mt-8 border-t border-slate-800 pt-4">
         {page.blocks.map((block, idx) => renderBlock(block, idx))}
       </div>
 
@@ -212,7 +212,7 @@ export default function DocRenderer({ page }: { page: DocPage }) {
         {prev ? (
           <Link
             href={prev.slug === "flight-briefing" ? "/docs" : `/docs/${prev.slug}`}
-            className="group rounded-xl border border-slate-800 bg-slate-900/50 p-4 transition-colors hover:border-sky-500/50"
+            className="group rounded-none border border-slate-800 bg-slate-900 p-4 transition-colors hover:border-sky-500"
           >
             <div className="flex items-center gap-1.5 font-mono text-xs text-slate-400">
               <ArrowLeft className="h-3.5 w-3.5" /> PREVIOUS
@@ -228,7 +228,7 @@ export default function DocRenderer({ page }: { page: DocPage }) {
         {next && (
           <Link
             href={`/docs/${next.slug}`}
-            className="group rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-right transition-colors hover:border-sky-500/50"
+            className="group rounded-none border border-slate-800 bg-slate-900 p-4 text-right transition-colors hover:border-sky-500"
           >
             <div className="flex items-center justify-end gap-1.5 font-mono text-xs text-slate-400">
               NEXT <ArrowRight className="h-3.5 w-3.5" />

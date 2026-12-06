@@ -1,0 +1,116 @@
+/* Black Mesa console: amber on black, hard edges, segmented bars, hazard tape. Flat, no glow. */
+
+.root {
+  --bg: #0b0905;
+  --panel: #14110a;
+  --panel2: #1b160c;
+  --line: #5a4308;
+  --amber: #ffb21a;
+  --amberDim: #7d5a0f;
+  --text: #ffd27a;
+  --ok: #8fcf4a;
+  --bad: #ef4b2f;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px;
+}
+
+.root a { color: var(--amber); text-decoration: none; }
+.root a:hover { background: var(--amber); color: var(--bg); }
+
+.hazard {
+  height: 8px;
+  background: repeating-linear-gradient(45deg, var(--amber) 0 10px, var(--bg) 10px 20px);
+  border: 1px solid var(--line);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.title { font-size: 16px; font-weight: 700; color: var(--amber); letter-spacing: 0.14em; }
+.lambda { display: inline-block; width: 26px; height: 26px; line-height: 24px; text-align: center; border: 2px solid var(--amber); margin-right: 10px; font-size: 18px; }
+.meta { color: var(--amberDim); }
+
+.grid { display: grid; gap: 10px; margin-top: 10px; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.cols { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); }
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--amber);
+  font-weight: 700;
+}
+.panelBody { padding: 10px; }
+
+.statLabel { color: var(--amberDim); }
+.statValue { font-size: 28px; font-weight: 700; color: var(--amber); margin: 2px 0 6px; }
+.warn { color: var(--bad); }
+
+/* segmented bar: 10 segments, filled via width */
+.bar { height: 10px; border: 1px solid var(--line); background: repeating-linear-gradient(90deg, var(--panel2) 0 6px, var(--bg) 6px 8px); }
+.barFill { height: 100%; background: repeating-linear-gradient(90deg, var(--amber) 0 6px, transparent 6px 8px); }
+.barBad .barFill { background: repeating-linear-gradient(90deg, var(--bad) 0 6px, transparent 6px 8px); }
+
+.table { width: 100%; border-collapse: collapse; }
+.table td, .table th { padding: 4px 6px; border-bottom: 1px dashed var(--line); text-align: left; vertical-align: top; }
+.table th { color: var(--amberDim); font-weight: 400; }
+
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.dim { color: var(--amberDim); }
+
+.form { display: grid; gap: 8px; }
+.field, .select, .area {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px 7px;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 0;
+}
+.field:focus, .select:focus, .area:focus { outline: 1px solid var(--amber); }
+.check { display: flex; align-items: center; gap: 8px; }
+
+.btn {
+  background: var(--amber);
+  color: var(--bg);
+  border: 1px solid var(--amber);
+  padding: 5px 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 0;
+}
+.btn:hover { background: var(--bg); color: var(--amber); }
+.btnGhost { background: var(--bg); color: var(--amber); }
+.btnGhost:hover { background: var(--amber); color: var(--bg); }
+.btnDanger { background: var(--bad); border-color: var(--bad); color: var(--bg); }
+.btnDanger:hover { background: var(--bg); color: var(--bad); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.notice { margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); background: var(--panel2); }
+.noticeOk { border-color: var(--ok); color: var(--ok); }
+.noticeBad { border-color: var(--bad); color: var(--bad); }
+
+.console { font-size: 11px; text-transform: none; letter-spacing: 0; line-height: 1.5; max-height: 280px; overflow: auto; }
+.console div { white-space: pre-wrap; word-break: break-word; }

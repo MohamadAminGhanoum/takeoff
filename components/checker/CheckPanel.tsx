@@ -34,7 +34,7 @@ const LEVEL: Record<Level, { label: string; color: string }> = {
 };
 
 const input =
-  "w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none";
+  "w-full rounded-none border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none";
 
 export default function CheckPanel({ initial, defaults, askForDetails, aiAvailable }: Props) {
   const [state, action, pending] = useActionState<CheckState, FormData>(runCheckAction, {
@@ -43,7 +43,7 @@ export default function CheckPanel({ initial, defaults, askForDetails, aiAvailab
   const result = state.result;
 
   return (
-    <section className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
+    <section className="rounded-none border border-slate-800 bg-slate-900 p-4">
       <h2 className="text-base font-semibold text-slate-100">Repo check</h2>
 
       <form action={action} className="mt-3 space-y-3">
@@ -97,7 +97,7 @@ export default function CheckPanel({ initial, defaults, askForDetails, aiAvailab
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-60"
+            className="rounded-none bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-60"
           >
             {pending ? "Checking..." : result ? "Run again" : "Run check"}
           </button>
@@ -117,7 +117,7 @@ export default function CheckPanel({ initial, defaults, askForDetails, aiAvailab
       </form>
 
       {state.error && (
-        <p className="mt-4 rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200">
+        <p className="mt-4 rounded-none border border-rose-900 bg-rose-950 px-3 py-2 text-sm text-rose-200">
           {state.error}
         </p>
       )}
@@ -164,7 +164,7 @@ function Results({ result }: { result: CheckResult }) {
       {fails.length + warns.length === 0 ? (
         <p className="text-sm text-slate-300">No problems found by the rules.</p>
       ) : (
-        <ul className="divide-y divide-slate-800/80 rounded-md border border-slate-800">
+        <ul className="divide-y divide-slate-800 rounded-none border border-slate-800">
           {[...fails, ...warns].map((f) => (
             <FindingRow key={f.id} f={f} />
           ))}
@@ -176,7 +176,7 @@ function Results({ result }: { result: CheckResult }) {
           <summary className="cursor-pointer text-slate-400 hover:text-slate-200">
             {rest.length} passed or informational
           </summary>
-          <ul className="mt-2 divide-y divide-slate-800/80 rounded-md border border-slate-800">
+          <ul className="mt-2 divide-y divide-slate-800 rounded-none border border-slate-800">
             {rest.map((f) => (
               <FindingRow key={f.id} f={f} />
             ))}
@@ -185,7 +185,7 @@ function Results({ result }: { result: CheckResult }) {
       )}
 
       {result.ai ? (
-        <div className="rounded-md border border-slate-800 p-3 text-sm">
+        <div className="rounded-none border border-slate-800 p-3 text-sm">
           <p className="font-medium text-slate-200">AI read-through</p>
           <p className="mb-2 text-xs text-slate-500">
             Advisory only and not part of the score. Model: {result.ai.model}.
