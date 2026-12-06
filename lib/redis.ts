@@ -1,7 +1,6 @@
-const URL_ = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
-
 export async function redis<T = unknown>(...args: (string | number)[]): Promise<T> {
+  const URL_ = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
+  const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   if (!URL_ || !TOKEN) throw new Error("Redis env vars are missing");
   const res = await fetch(URL_, {
     method: "POST",
